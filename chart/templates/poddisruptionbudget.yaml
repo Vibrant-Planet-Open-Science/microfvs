@@ -1,5 +1,9 @@
-{{- /* With one replica a budget would block every node drain. */ -}}
-{{- if gt (int .Values.replicaCount) 1 }}
+{{- /* With one replica a budget would block every node drain. Under an HPA the floor is minReplicas. */ -}}
+{{- $floor := .Values.replicaCount }}
+{{- if .Values.autoscaling.enabled }}
+{{- $floor = .Values.autoscaling.minReplicas }}
+{{- end }}
+{{- if gt (int $floor) 1 }}
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:

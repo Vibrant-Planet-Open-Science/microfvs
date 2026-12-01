@@ -1,2 +1,5 @@
-# One replica: no PodDisruptionBudget, so a node drain briefly takes dev down.
-replicaCount: 1
+# minReplicas 1: no PodDisruptionBudget, so a node drain can briefly take dev down.
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3

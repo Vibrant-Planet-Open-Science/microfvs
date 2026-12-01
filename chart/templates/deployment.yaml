@@ -8,7 +8,10 @@ metadata:
   labels:
     {{- include "microfvs.labels" . | nindent 4 }}
 spec:
+  {{- /* Left unset under an HPA, or every Argo CD sync would reset the scaled count. */}}
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   minReadySeconds: {{ .Values.minReadySeconds }}
   strategy:
     type: RollingUpdate

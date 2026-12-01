@@ -1,1 +1,7 @@
+# Applies only if autoscaling is turned off.
 replicaCount: 2
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
