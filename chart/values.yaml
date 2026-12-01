@@ -12,7 +12,15 @@ image:
   repository: ""
   tag: ""
 
+# Applies only when autoscaling is off; otherwise the HPA owns the replica count.
 replicaCount: 2
+
+# CPU target is a percentage of resources.requests.cpu, averaged across pods.
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 75
 
 nameOverride: microfvs
 
