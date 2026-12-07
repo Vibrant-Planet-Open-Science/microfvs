@@ -1,5 +1,18 @@
-{{- /* With one replica a budget would block every node drain. */ -}}
-{{- if gt (int .Values.replicaCount) 1 }}
+{{- /*
+PodDisruptionBudget: limits voluntary evictions (node drains, consolidation, upgrades) to one
+pod at a time, so the service keeps serving while nodes are replaced. It does not stop
+crashes or HPA scale-down.
+
+Relation to the HorizontalPodAutoscaler (hpa.yaml): the HPA sets the replica count, and this
+budget only renders when the lowest count it allows (the replica floor) is above 1:
+autoscaling.minReplicas when autoscaling is on, otherwise replicaCount. Over a single pod,
+maxUnavailable: 1 would still let a drain evict it, so the budget would protect nothing.
+*/ -}}
+{{- $floor := .Values.replicaCount }}
+{{- if .Values.autoscaling.enabled }}
+{{- $floor = .Values.autoscaling.minReplicas }}
+{{- end }}
+{{- if gt (int $floor) 1 }}
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
