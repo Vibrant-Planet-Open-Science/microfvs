@@ -1,3 +1,14 @@
+{{- /*
+HorizontalPodAutoscaler: adds and removes replicas to follow load. It scales on average CPU
+across pods, as a percentage of resources.requests.cpu, between autoscaling.minReplicas and
+autoscaling.maxReplicas. With it on, the Deployment omits spec.replicas so Argo CD does not
+reset the count on every sync.
+
+Relation to the PodDisruptionBudget (poddisruptionbudget.yaml): the HPA decides how many pods
+there should be; the PDB limits how many voluntary evictions (node drains, consolidation) can
+take at once. The PDB does not apply to HPA scale-down: the HPA removes pods directly, and a
+long /run on a removed pod is cut off after terminationGracePeriodSeconds.
+*/ -}}
 {{- if .Values.autoscaling.enabled }}
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
