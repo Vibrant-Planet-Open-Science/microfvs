@@ -2,7 +2,7 @@ ARG FVS_TAG=FS2026.2
 ARG FVS_IMAGE=ghcr.io/vibrant-planet-open-science/usfs-fvs:${FVS_TAG}
 
 # Named stage so Dependabot can track the uv version.
-FROM ghcr.io/astral-sh/uv:0.7 AS uv
+FROM ghcr.io/astral-sh/uv:0.13 AS uv
 
 FROM ${FVS_IMAGE} AS fvs-python-base
 ENV DEBIAN_FRONTEND=noninteractive
