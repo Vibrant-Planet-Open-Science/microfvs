@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.4](https://github.com/Vibrant-Planet-Open-Science/microfvs/compare/v0.3.3...v0.3.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* keep stand stock sort working with pandas 3.1 ([#86](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/86)) ([3ff086d](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/3ff086ddf9e02ebc9ebbd11da8038620719b9b5a))
+
+
+### Build System
+
+* **deps:** bump astral-sh/uv from 0.7 to 0.13 ([#83](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/83)) ([cb6d516](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/cb6d516d4f96d0609114fd5e6086fbd6128c19b7))
+* **deps:** bump versions for 12 Python packages ([#84](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/84)) ([2f3a7d9](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/2f3a7d919b1f64aa3312aa957dba5d699f99f90a))
+
 ## [0.3.3](https://github.com/Vibrant-Planet-Open-Science/microfvs/compare/v0.3.2...v0.3.3) (2026-12-09)
 
 
