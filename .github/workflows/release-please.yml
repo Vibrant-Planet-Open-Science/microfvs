@@ -206,7 +206,7 @@ jobs:
       image_tag: ${{ needs.release-please.outputs.tag_name || needs.publish.outputs.image_tag }}
     secrets:
       aws_role_arn: ${{ secrets.AWS_ECR_PUSH_ROLE_ARN }}
-      deploy_app_id: ${{ secrets.DEPLOY_APP_ID }}
+      deploy_app_client_id: ${{ secrets.DEPLOY_APP_CLIENT_ID }}
       deploy_app_private_key: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
       deploy_owner: ${{ secrets.DEPLOY_OWNER }}
       deploy_repo: ${{ secrets.DEPLOY_REPO_DEV }}
@@ -228,7 +228,7 @@ jobs:
       image_tag: ${{ needs.release-please.outputs.tag_name }}
     secrets:
       aws_role_arn: ${{ secrets.AWS_ECR_PUSH_ROLE_ARN }}
-      deploy_app_id: ${{ secrets.DEPLOY_APP_ID }}
+      deploy_app_client_id: ${{ secrets.DEPLOY_APP_CLIENT_ID }}
       deploy_app_private_key: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
       deploy_owner: ${{ secrets.DEPLOY_OWNER }}
       deploy_repo: ${{ secrets.DEPLOY_REPO_PROD }}
