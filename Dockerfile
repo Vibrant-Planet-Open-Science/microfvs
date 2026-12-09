@@ -1,6 +1,9 @@
 ARG FVS_TAG=FS2026.2
 ARG FVS_IMAGE=ghcr.io/vibrant-planet-open-science/usfs-fvs:${FVS_TAG}
 
+# Named stage so Dependabot can track the uv version.
+FROM ghcr.io/astral-sh/uv:0.7 AS uv
+
 FROM ${FVS_IMAGE} AS fvs-python-base
 ENV DEBIAN_FRONTEND=noninteractive
 # Upgrade inherited base-image packages to pull in security patches, and
@@ -11,7 +14,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
     python3 \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/astral-sh/uv:0.7 /uv /uvx /bin/
+COPY --from=uv /uv /uvx /bin/
 
 FROM fvs-python-base AS runtime-base
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv
