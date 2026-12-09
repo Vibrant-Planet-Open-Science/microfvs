@@ -48,7 +48,7 @@ jobs:
       id-token: write   # OIDC, to read the registry host
       contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v6
@@ -60,7 +60,7 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
         with:
           version: v3.16.3
 
@@ -88,7 +88,7 @@ jobs:
 
       - name: Mint token for the deployment repository
         id: deploy_token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.deploy_app_id }}
           private-key: ${{ secrets.deploy_app_private_key }}
@@ -98,7 +98,7 @@ jobs:
           repositories: ${{ secrets.deploy_repo }}
 
       - name: Checkout deployment repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: ${{ secrets.deploy_owner }}/${{ secrets.deploy_repo }}
           persist-credentials: true
