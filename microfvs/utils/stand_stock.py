@@ -457,7 +457,14 @@ def make_stand_stock_table(
                 YEAR_COLUMN_NAME,
                 SPECIES_FVS_COLUMN_NAME,
                 DIAMETER_CLASS_COLUMN_NAME,
-            ]
+            ],
+            # dbh_class mixes ints with "All", which pandas >= 3.1
+            # won't sort; sort "All" as -1 so it lands before class 0.
+            key=lambda idx: (
+                idx.map(lambda v: -1 if v == ALL_DIAMETER_CLASSES else v)
+                if idx.name == DIAMETER_CLASS_COLUMN_NAME
+                else idx
+            ),
         )
         .reset_index()
     )
