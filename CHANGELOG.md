@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.3](https://github.com/Vibrant-Planet-Open-Science/microfvs/compare/v0.3.2...v0.3.3) (2026-12-09)
+
+
+### Features
+
+* **chart:** optional CPU HorizontalPodAutoscaler, enabled in dev and prod ([#78](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/78)) ([3f8ccc9](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/3f8ccc994ee741d6f985d48bd1cc06d257e38b87))
+
+
+### Build System
+
+* **deps:** bump filelock from 4.2.1 to 4.3.0 ([#79](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/79)) ([1fc7524](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/1fc75244d21f896b0179345cd72f31402af6e364))
+
 ## [0.3.2](https://github.com/Vibrant-Planet-Open-Science/microfvs/compare/v0.3.1...v0.3.2) (2026-11-24)
 
 
