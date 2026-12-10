@@ -1027,8 +1027,8 @@ class FvsRunRequest(BaseModel):
         tree_init (FvsTreeInit): Tree initialization data. Defaults to
             no trees (bare ground).
         template (str): Jinja2 FVS keyfile template.
-        template_params (dict): Template variables. ``variant`` and
-            ``stand_id`` are derived from ``stand_init``.
+        template_params (dict): Template variables. `variant` and
+            `stand_id` are derived from `stand_init`.
         treatments (list[str | FvsEvent] | None): Treatment codes
             resolved via the event library, or explicit FvsEvents.
         disturbances (list[str | FvsEvent] | None): Disturbance codes

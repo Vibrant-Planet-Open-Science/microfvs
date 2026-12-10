@@ -126,8 +126,8 @@ def run_fvs_single_stand(
 ) -> FvsResult:
     """Runs FVS on a single stand and returns the results.
 
-    If ``tree_init`` is omitted, bare ground is simulated. ``variant``
-    and ``stand_id`` are derived from ``stand_init``. Treatments and
+    If `tree_init` is omitted, bare ground is simulated. `variant`
+    and `stand_id` are derived from `stand_init`. Treatments and
     disturbances accept string keys resolved via the event library, or
     explicit FvsEvent objects.
     """

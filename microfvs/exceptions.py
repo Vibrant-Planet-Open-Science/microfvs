@@ -14,8 +14,8 @@ class FvsTemplateRenderError(Exception):
         missing_required: Sorted list of required template
             variables that were not provided.
         missing_optional: Sorted list of optional template
-            variables (those with ``| default()`` or
-            ``is defined`` guards) that were not provided.
+            variables (those with `| default()` or
+            `is defined` guards) that were not provided.
     """
 
     def __init__(
