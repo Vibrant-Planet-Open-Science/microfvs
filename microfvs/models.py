@@ -889,7 +889,7 @@ class FvsResult(BaseModel):
                 else None
             ),
             "stderr": (
-                process.stderr.decode() if process.returncode < 0 else None
+                process.stderr.decode() if process.returncode != 0 else None
             ),
         }
 

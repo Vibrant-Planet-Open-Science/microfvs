@@ -4,6 +4,7 @@ from pydantic import ValidationError
 
 from microfvs.constants import TEST_STANDINIT_RECORDS, TEST_TREEINIT_RECORDS
 from microfvs.enums import FvsOutputTableName, FvsVariant
+from microfvs.local import run, run_keyfile
 from microfvs.models import (
     FvsEventLibrary,
     FvsEventType,
@@ -12,7 +13,6 @@ from microfvs.models import (
     FvsStandInit,
     FvsTreeInit,
 )
-from microfvs.utils.run_fvs import run_fvs, run_fvs_keyfile
 
 EXPECTED_POPULATED_TABLES = [
     FvsOutputTableName.FVS_CASES,
@@ -41,7 +41,7 @@ MISMATCHED_STANDINIT = FvsStandInit(
 )
 
 
-def test_run_fvs():
+def test_run():
     ref_keyfile = FvsKeyfile(
         variant=TEST_STANDINIT.variant,
         stand_id=TEST_STANDINIT.stand_id,
@@ -49,7 +49,7 @@ def test_run_fvs():
         disturbances=[TEST_DISTURBANCE],
     )
 
-    result = run_fvs(
+    result = run(
         stand_init=TEST_STANDINIT,
         tree_init=TEST_TREEINIT,
         treatments=[TEST_TREATMENT],
@@ -69,50 +69,50 @@ def test_run_fvs():
         assert len(result.fvs_data[table]) > 0
 
 
-def test_run_fvs_rejects_reserved_template_params():
+def test_run_rejects_reserved_template_params():
     with pytest.raises(ValidationError, match="reserved key"):
-        run_fvs(
+        run(
             stand_init=TEST_STANDINIT,
             tree_init=TEST_TREEINIT,
             template_params={"stand_id": "evil"},
         )
 
 
-def test_run_fvs_rejects_treatments_in_template_params():
+def test_run_rejects_treatments_in_template_params():
     with pytest.raises(ValidationError, match="reserved key"):
-        run_fvs(
+        run(
             stand_init=TEST_STANDINIT,
             tree_init=TEST_TREEINIT,
             template_params={"treatments": [TEST_TREATMENT]},
         )
 
 
-def test_run_fvs_rejects_disturbances_in_template_params():
+def test_run_rejects_disturbances_in_template_params():
     with pytest.raises(ValidationError, match="reserved key"):
-        run_fvs(
+        run(
             stand_init=TEST_STANDINIT,
             tree_init=TEST_TREEINIT,
             template_params={"disturbances": [TEST_DISTURBANCE]},
         )
 
 
-def test_run_fvs_warns_on_stand_id_mismatch():
+def test_run_warns_on_stand_id_mismatch():
     with pytest.warns(UserWarning, match="not found in tree_init"):
-        result = run_fvs(
+        result = run(
             stand_init=MISMATCHED_STANDINIT,
             tree_init=TEST_TREEINIT,
         )
     assert isinstance(result, FvsResult)
 
 
-def test_run_fvs_keyfile():
+def test_run_keyfile():
     keyfile = FvsKeyfile(
         variant=TEST_STANDINIT.variant,
         stand_id=TEST_STANDINIT.stand_id,
         treatments=[TEST_TREATMENT],
     )
 
-    result = run_fvs_keyfile(TEST_STANDINIT, TEST_TREEINIT, keyfile)
+    result = run_keyfile(TEST_STANDINIT, TEST_TREEINIT, keyfile)
 
     assert result.return_code == 0
     assert result.keyfile == keyfile.content

@@ -14,6 +14,7 @@ from microfvs.constants import (
 )
 from microfvs.enums import FvsKeyfileTemplate
 from microfvs.exceptions import FvsTemplateRenderError
+from microfvs.local import run_keyfile
 from microfvs.models import (
     FvsEventLibrary,
     FvsEventType,
@@ -25,7 +26,6 @@ from microfvs.models import (
     FvsVariant,
 )
 from microfvs.utils.fvs_version import get_fvs_versions
-from microfvs.utils.run_fvs import run_fvs_keyfile
 from microfvs.utils.template_helpers import (
     ClassifiedTemplateVariables,
     classify_fvs_keyfile_template_variables,
@@ -131,7 +131,7 @@ def run_fvs_single_stand(
     disturbances accept string keys resolved via the event library, or
     explicit FvsEvent objects.
     """
-    return run_fvs_keyfile(
+    return run_keyfile(
         stand_init=body.stand_init,
         tree_init=body.tree_init,
         keyfile=body.keyfile,

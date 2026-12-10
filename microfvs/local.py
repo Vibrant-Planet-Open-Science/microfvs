@@ -1,15 +1,19 @@
 import os
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import warnings
 
 import pandas as pd
 
-from microfvs.constants import (
-    FVS_DATABASE_NAME,
-    STAND_ID_COLUMN_NAME,
-)
+try:
+    import fvs_runtime  # noqa: F401  (only checks that FVS is installed)
+except ImportError:
+    msg = "fvs-runtime is missing, fix with: pip install 'microfvs[local]'"
+    raise ImportError(msg) from None
+
+from microfvs.constants import FVS_DATABASE_NAME, STAND_ID_COLUMN_NAME
 from microfvs.enums import FvsKeyfileTemplate
 from microfvs.models import (
     FvsEvent,
@@ -22,22 +26,23 @@ from microfvs.models import (
 )
 
 
-def run_fvs(
+def run(
     stand_init: FvsStandInit,
     tree_init: FvsTreeInit | None = None,
+    *,
     template: str = FvsKeyfileTemplate.DEFAULT,
-    template_params: dict = {},
+    template_params: dict | None = None,
     treatments: list[str | FvsEvent] | None = None,
     disturbances: list[str | FvsEvent] | None = None,
     stand_stock_params: FvsStandStockParams = FvsStandStockParams(),
 ) -> FvsResult:
-    """Runs a single FVS simulation and returns the result(s).
+    """Runs FVS on a single stand on this machine.
+
+    Takes the same arguments as `MicroFvsClient.run`, which runs on the
+    service instead.
 
     Args:
-        stand_init (FvsStandInit): Stand initialization data for one or
-            more stands. All stands represented in stand_init will be
-            run in the order specified unless or until `limit` is
-            reached.
+        stand_init (FvsStandInit): Stand initialization data.
         tree_init (FvsTreeInit, optional): Tree initialization data for
             one or more stands. If not provided, bare ground will be
             simulated.
@@ -45,8 +50,8 @@ def run_fvs(
             to FvsKeyfileTemplate.DEFAULT
         template_params (dict, optional): Template variables
             (e.g. num_cycles, cycle_length, custom placeholders).
-            ``variant`` and ``stand_id`` are always derived from
-            ``stand_init``.
+            `variant` and `stand_id` are always derived from
+            `stand_init`.
         treatments (list[str | FvsEvent], optional): Treatment events
             to inject into the keyfile. Accepts FvsEvent objects or
             string keys resolved via the event library.
@@ -66,14 +71,14 @@ def run_fvs(
         variant=stand_init.variant,
         stand_id=stand_init.stand_id,
         template=template,
-        template_params=template_params,
+        template_params=template_params or {},
         treatments=treatments,
         disturbances=disturbances,
     )
-    return run_fvs_keyfile(stand_init, tree_init, keyfile, stand_stock_params)
+    return run_keyfile(stand_init, tree_init, keyfile, stand_stock_params)
 
 
-def run_fvs_keyfile(
+def run_keyfile(
     stand_init: FvsStandInit,
     tree_init: FvsTreeInit | None,
     keyfile: FvsKeyfile,
@@ -81,11 +86,15 @@ def run_fvs_keyfile(
 ) -> FvsResult:
     """Runs FVS on a single stand using an already-built keyfile.
 
+    Prefer `run`, which builds the keyfile and takes the same arguments
+    as `MicroFvsClient.run`. Use this only when you already have a
+    validated `FvsKeyfile`, as the web service does.
+
     Args:
         stand_init (FvsStandInit): Stand initialization data.
         tree_init (FvsTreeInit, optional): Tree initialization data. If
             not provided, bare ground will be simulated.
-        keyfile (FvsKeyfile): Keyfile built for ``stand_init``.
+        keyfile (FvsKeyfile): Keyfile built for `stand_init`.
         stand_stock_params (FvsStandStockParams): Controls
             Stand-and-Stock table generation in FVS outputs.
 
@@ -129,11 +138,18 @@ def run_fvs_keyfile(
         with open(keyfile_path, "w") as f:
             f.write(keyfile.content)
 
-        cmd = [
-            f"FVS{keyfile.fvs_variant.lower()}",
+        fvs_args = [
+            f"--variant={keyfile.fvs_variant.lower()}",
             f"--keywordfile={keyfile.name}.key",
         ]
-        process = subprocess.run(cmd, capture_output=True, cwd=temp_dir)
+        process = subprocess.run(
+            [sys.executable, "-m", "fvs2py.cli", *fvs_args],
+            capture_output=True,
+            cwd=temp_dir,
+        )
+        # FvsResult.command is returned to API callers; leave out the
+        # interpreter's local path.
+        process.args = ["fvs", *fvs_args]
 
         return FvsResult.from_files(
             fvs_keyfile=keyfile,

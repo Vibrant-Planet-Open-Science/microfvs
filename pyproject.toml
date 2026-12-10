@@ -21,7 +21,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-server = ["fastapi", "uvicorn"]
+local = ["fvs2py[runtime]>=0.4"]
+server = ["fastapi", "uvicorn", "microfvs[local]"]
 client = ["httpx2"]
 dev = [
     "microfvs[server,client]",
@@ -104,4 +105,4 @@ files = "microfvs"
 plugins = "sqlalchemy.ext.mypy.plugin"
 
 [tool.pytest.ini_options]
-markers = ["fvs: tests that invoke the FVS CLI"]
+markers = ["fvs: tests that run FVS through fvs2py"]
