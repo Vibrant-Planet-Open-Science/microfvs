@@ -1,4 +1,5 @@
 import subprocess
+import sys
 
 import pandas as pd
 import pytest
@@ -112,7 +113,10 @@ def test_fvs_result(tmp_path):
         f.write(keyfile.content)
 
     cmd = [
-        f"FVS{keyfile.fvs_variant.lower()}",
+        sys.executable,
+        "-m",
+        "fvs2py.cli",
+        f"--variant={keyfile.fvs_variant.lower()}",
         f"--keywordfile={keyfile_path}",
     ]
     proc = subprocess.run(cmd, capture_output=True, cwd=tmp_path)

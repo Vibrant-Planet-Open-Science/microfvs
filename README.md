@@ -75,12 +75,21 @@ MicroFVS can also be installed with pip. Pick the extras for what you need:
 
 | Install | Use for |
 | --- | --- |
-| `microfvs` | Running FVS locally with `microfvs.utils.run_fvs` (requires FVS binaries on your machine) |
+| `microfvs[local]` | Running FVS locally with `microfvs.local.run` (installs FVS through [fvs2py](https://github.com/Vibrant-Planet-Open-Science/fvs2py) and [fvs-runtime](https://github.com/Vibrant-Planet-Open-Science/fvs-runtime)) |
 | `microfvs[client]` | Calling a MicroFVS service from Python with `MicroFvsClient` |
-| `microfvs[server]` | Running the web service without Docker (`uvicorn microfvs.main:app`) |
+| `microfvs[server]` | Running the web service without Docker (`uvicorn microfvs.main:app`); includes `local` |
 
 ```bash
 pip install "microfvs[client] @ git+https://github.com/Vibrant-Planet-Open-Science/microfvs"
+```
+
+### Running FVS locally
+With `microfvs[local]`, `local.run` runs FVS on your machine. It takes the same arguments as `MicroFvsClient.run` (below), so switching between local and hosted runs is a one-line change:
+
+```python
+from microfvs import local
+
+result = local.run(stand_init, tree_init, treatments=["CMCC"])
 ```
 
 ### Using the Python client
