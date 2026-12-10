@@ -35,8 +35,8 @@ def classify_template_variables(
 
     Parses the Jinja2 AST and identifies two patterns that make a
     variable optional:
-    - ``{{ var | default(...) }}``
-    - ``{% if var is defined %} ... {% endif %}``
+    - `{{ var | default(...) }}`
+    - `{% if var is defined %} ... {% endif %}`
 
     A variable that appears at least once without either guard is
     considered required.
@@ -45,7 +45,7 @@ def classify_template_variables(
         template: Jinja2 template string.
 
     Returns:
-        A tuple of ``(required, optional)`` where each element is a
+        A tuple of `(required, optional)` where each element is a
         sorted list of variable names.
     """
     env = Environment(undefined=StrictUndefined)
@@ -77,8 +77,8 @@ def classify_fvs_keyfile_template_variables(
 ) -> ClassifiedTemplateVariables:
     """Classify template variables for keyfile API documentation.
 
-    Merges :data:`FVS_KEYFILE_API_REQUIRED_FIELDS` into ``required`` so
-    callers see fields like ``variant`` that must be supplied on every
+    Merges `FVS_KEYFILE_API_REQUIRED_FIELDS` into `required` so
+    callers see fields like `variant` that must be supplied on every
     request even when they do not appear in the template AST.
     """
     classified = classify_template_variables(template)
@@ -94,7 +94,7 @@ def classify_fvs_keyfile_template_variables(
 def render_template(template: str, context: dict[str, str]) -> str:
     """Render a Jinja2 template with strict undefined checking.
 
-    Uses ``StrictUndefined`` so that missing required variables
+    Uses `StrictUndefined` so that missing required variables
     raise immediately.  When rendering fails, the error includes
     all template variables classified as required vs optional.
 
@@ -134,7 +134,7 @@ def _walk_ast(
 ) -> list[tuple[str, bool]]:
     """Recursively walk AST nodes, tracking optional-variable context.
 
-    Returns a list of ``(variable_name, is_optional)`` tuples.
+    Returns a list of `(variable_name, is_optional)` tuples.
     """
     results: list[tuple[str, bool]] = []
 
@@ -171,7 +171,7 @@ def _walk_ast(
 
 
 def _extract_defined_guard_names(test_node: nodes.Node) -> set[str]:
-    """Extract variable names from ``is defined`` tests."""
+    """Extract variable names from `is defined` tests."""
     names: set[str] = set()
     if isinstance(test_node, nodes.Test) and test_node.name == "defined":
         if isinstance(test_node.node, nodes.Name):

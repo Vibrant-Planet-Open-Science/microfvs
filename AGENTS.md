@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-MicroFVS: a FastAPI web service and Python client around the Forest Vegetation Simulator. Package in `microfvs/` (API in `main.py`, client in `client.py`, tests in `microfvs/tests/`), Helm chart in `chart/`, example notebook in `examples/`. Commands and dev setup are in README.md.
+MicroFVS: a FastAPI web service and Python client around the Forest Vegetation Simulator. Package in `microfvs/` (API in `main.py`, client in `client.py`, tests in `microfvs/tests/`), Helm chart in `chart/`, example notebook in `examples/`. Commands and dev setup are in CONTRIBUTING.md.
 
 ## This is a public open-source repository
 
@@ -16,6 +16,6 @@ This repo is public on GitHub and MIT-licensed. Anyone can read everything in it
 
 ## Commits and PRs
 
-PR titles follow Conventional Commits; release-please turns them into versions (see "Releases" in README.md).
+PR titles follow Conventional Commits; release-please turns them into versions (see "Releases" in CONTRIBUTING.md).
 
 Leave Claude Code session links out of commit messages, PR descriptions and PR comments: no `https://claude.ai/code/session_...` URLs and no `Claude-Session:` trailers, even when a tool adds them by default. A plain "Generated with Claude Code" line is fine.
