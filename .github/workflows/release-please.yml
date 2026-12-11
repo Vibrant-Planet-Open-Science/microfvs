@@ -3,9 +3,15 @@ name: Release
 # Release Please drives versioning from Conventional Commit messages. On every push to
 # main it maintains a "Release PR" accumulating the changelog and the next semver bump.
 #
-#   merge to main      test, build, push, deploy DEV at sha-<short>
-#   merge the Release  the above at the release tag, then deploy PROD, which waits on
-#   PR                 the `prod` Environment's reviewers
+# Every push to main runs the tests, builds and pushes the image, and deploys it to
+# dev, tagged sha-<short>.
+#
+# Merging the Release PR does the same, tagged with the release version, and then:
+#   - deploys the image to prod, after the `prod` environment's reviewers approve
+#   - builds the package and publishes it to TestPyPI, then to PyPI after the `pypi`
+#     environment's reviewers approve
+# Approve both at once: the concurrency group holds later pushes to main until both
+# finish.
 #
 # Nothing runs on pull_request, so a fork PR cannot reach the OIDC role. Prod deploys
 # live in this workflow rather than a `release: published` one because release-please
@@ -63,6 +69,106 @@ jobs:
           enable-cache: true
 
       - run: uv run --frozen --extra dev pytest .
+
+  build:
+    needs: [release-please, test]
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.release-please.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Build sdist and wheel
+        run: uv build --out-dir dist
+
+      - name: Check artifacts
+        run: |
+          set -euo pipefail
+          test -f "dist/microfvs-${VERSION}.tar.gz"
+          unzip -Z1 "dist/microfvs-${VERSION}-py3-none-any.whl" > wheel.txt
+          grep -qx 'microfvs/py.typed' wheel.txt
+          if grep '/tests/' wheel.txt; then echo "tests leaked into wheel" >&2; exit 1; fi
+          # A template directory dropped from package-data fails only at run time.
+          wheel_templates=$(grep -cE '\.(j2|kcp)$' wheel.txt)
+          repo_templates=$(git ls-files '*.j2' '*.kcp' | wc -l)
+          if [ "${wheel_templates}" -ne "${repo_templates}" ]; then
+            echo "wheel has ${wheel_templates} of ${repo_templates} templates" >&2; exit 1
+          fi
+
+      - name: Smoke-test the built wheel
+        working-directory: ${{ runner.temp }}  # outside the repo, so imports come from the wheel
+        run: |
+          set -euo pipefail
+          WHEEL="${GITHUB_WORKSPACE}/dist/microfvs-${VERSION}-py3-none-any.whl"
+          uv run --isolated --no-project --with "${WHEEL}" python -I -c '
+          import microfvs, microfvs.enums
+          assert "site-packages" in microfvs.__file__, microfvs.__file__
+          try:
+              import microfvs.local
+          except ImportError as e:
+              assert "microfvs[local]" in str(e), e
+          else:
+              raise SystemExit("microfvs.local imported without fvs-runtime")
+          '
+          uv run --isolated --no-project --with "microfvs[local] @ file://${WHEEL}" python -I -c '
+          from microfvs import local
+          from microfvs.constants import TEST_STANDINIT_RECORDS, TEST_TREEINIT_RECORDS
+          from microfvs.models import FvsStandInit, FvsTreeInit
+
+          result = local.run(
+              FvsStandInit.model_validate(TEST_STANDINIT_RECORDS[0]),
+              FvsTreeInit.from_records(TEST_TREEINIT_RECORDS),
+          )
+          assert result.return_code == 0, result.fvs_errors
+          '
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30  # must outlive the wait for PyPI approval
+
+  publish-testpypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/microfvs
+    permissions:
+      id-token: write  # trusted publishing (OIDC)
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+          print-hash: true
+
+  publish-pypi:
+    needs: publish-testpypi
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi  # requires reviewer approval
+      url: https://pypi.org/p/microfvs
+    permissions:
+      id-token: write  # trusted publishing (OIDC)
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          print-hash: true
 
   publish:
     needs: [release-please, test]

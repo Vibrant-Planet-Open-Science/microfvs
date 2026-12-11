@@ -29,7 +29,7 @@ Versioning is automated with [Release Please](https://github.com/googleapis/rele
 
 1. Merge PRs to `main` as usual. Because this repo squash-merges, the **PR title becomes the commit subject** and must follow [Conventional Commits](https://www.conventionalcommits.org/) (enforced by the `Validate PR Title` check).
 2. Release Please keeps an open **"Release PR"** that accumulates the changelog and the next semver version.
-3. Merging that Release PR creates the GitHub release + git tag and triggers the image build-and-publish.
+3. Merging that Release PR creates the GitHub release + git tag and triggers the package and image publishing.
 
 ### Which PRs cut a release
 
@@ -41,6 +41,8 @@ When a release is cut, the deployable `microfvs` Docker stage (linux/amd64) is b
 
 - **Public (open science):** `ghcr.io/vibrant-planet-open-science/microfvs`, described in [docs/hosting.md](docs/hosting.md#published-images).
 - **Private (Vibrant Planet deployment):** an Amazon ECR repository (`vibrant-planet/microfvs`, `us-west-2`) used by Vibrant Planet's hosted service.
+
+The same release builds the sdist and wheel, checks the wheel's contents, and runs one simulation from it. It publishes them to TestPyPI, then to [PyPI](https://pypi.org/p/microfvs) once a reviewer approves the `pypi` environment. Approve the `pypi` and `prod` deployments together: later pushes to `main` wait until both finish.
 
 ## Deployment
 
