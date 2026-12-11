@@ -31,6 +31,8 @@ e.g. \verb{http://localhost:8080}.}
 \item \href{#method-MicroFvsClient-template}{\code{MicroFvsClient$template()}}
 \item \href{#method-MicroFvsClient-treatments}{\code{MicroFvsClient$treatments()}}
 \item \href{#method-MicroFvsClient-treatment}{\code{MicroFvsClient$treatment()}}
+\item \href{#method-MicroFvsClient-keyfile}{\code{MicroFvsClient$keyfile()}}
+\item \href{#method-MicroFvsClient-run}{\code{MicroFvsClient$run()}}
 \item \href{#method-MicroFvsClient-clone}{\code{MicroFvsClient$clone()}}
 }
 }
@@ -125,6 +127,89 @@ Returns the KCP content for a USFS treatment code.
 }
 \subsection{Returns}{
 A string.
+}
+}
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-MicroFvsClient-keyfile"></a>}}
+\if{latex}{\out{\hypertarget{method-MicroFvsClient-keyfile}{}}}
+\subsection{Method \code{keyfile()}}{
+Renders an FVS keyfile on the service. Optional
+arguments left \code{NULL} use the service's defaults.
+\subsection{Usage}{
+\if{html}{\out{<div class="r">}}\preformatted{MicroFvsClient$keyfile(
+  variant,
+  stand_id,
+  template = NULL,
+  template_params = NULL,
+  treatments = NULL,
+  disturbances = NULL
+)}\if{html}{\out{</div>}}
+}
+
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{variant}}{Regional FVS variant code, e.g. \code{"PN"}.}
+
+\item{\code{stand_id}}{Stand identifier.}
+
+\item{\code{template}}{Jinja2 FVS keyfile template.}
+
+\item{\code{template_params}}{Named list of template variables.}
+
+\item{\code{treatments}}{Character vector of treatment codes, or a list of
+events, each a list with \code{name} and \code{content}.}
+
+\item{\code{disturbances}}{Disturbance codes or events, like \code{treatments}.}
+}
+\if{html}{\out{</div>}}
+}
+\subsection{Returns}{
+The keyfile as a string.
+}
+}
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-MicroFvsClient-run"></a>}}
+\if{latex}{\out{\hypertarget{method-MicroFvsClient-run}{}}}
+\subsection{Method \code{run()}}{
+Runs FVS on a single stand on the service. Optional
+arguments left \code{NULL} use the service's defaults (e.g. no
+\code{tree_init} simulates bare ground). The service validates the
+inputs and reports every problem at once.
+\subsection{Usage}{
+\if{html}{\out{<div class="r">}}\preformatted{MicroFvsClient$run(
+  stand_init,
+  tree_init = NULL,
+  template = NULL,
+  template_params = NULL,
+  treatments = NULL,
+  disturbances = NULL,
+  stand_stock_params = NULL
+)}\if{html}{\out{</div>}}
+}
+
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{stand_init}}{One-row data frame (or named list) of stand
+data, with column names matching the FVS_StandInit fields, e.g.
+\code{stand_id}, \code{variant}, \code{inv_year}.}
+
+\item{\code{tree_init}}{Data frame of tree records for the stand, one row
+per tree, e.g. \code{stand_id}, \code{species}, \code{diameter}.}
+
+\item{\code{template, template_params, treatments, disturbances}}{As for
+\verb{$keyfile()}.}
+
+\item{\code{stand_stock_params}}{Named list controlling the
+Stand-and-Stock table, e.g. \code{list(dbh_class = 2)}.}
+}
+\if{html}{\out{</div>}}
+}
+\subsection{Returns}{
+A \code{microfvs_result}: a list with the run's metadata
+(\code{return_code}, \code{keyfile}, \code{outfile}, ...) and \code{fvs_data}, a named
+list of data frames, one per FVS output table.
 }
 }
 \if{html}{\out{<hr>}}
