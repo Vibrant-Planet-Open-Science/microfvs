@@ -1,11 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "bootstrap-sha": "f232a359cc2738fc93dc889884bab119cdc1e7eb",
+  "separate-pull-requests": true,
   "packages": {
     ".": {
       "release-type": "python",
       "package-name": "microfvs",
       "include-component-in-tag": false,
+      "exclude-paths": ["r"],
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true,
       "extra-files": [
@@ -15,6 +17,26 @@
           "jsonpath": "$.package[?(@.name.value=='microfvs')].version"
         }
       ],
+      "changelog-sections": [
+        { "type": "feat", "section": "Features" },
+        { "type": "fix", "section": "Bug Fixes" },
+        { "type": "perf", "section": "Performance Improvements" },
+        { "type": "docs", "section": "Documentation" },
+        { "type": "build", "section": "Build System" },
+        { "type": "refactor", "section": "Code Refactoring" },
+        { "type": "ci", "section": "Continuous Integration", "hidden": true },
+        { "type": "test", "section": "Tests", "hidden": true },
+        { "type": "chore", "section": "Miscellaneous", "hidden": true }
+      ]
+    },
+    "r": {
+      "release-type": "r",
+      "package-name": "microfvs",
+      "component": "microfvs-r",
+      "include-component-in-tag": true,
+      "make-latest": false,
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": true,
       "changelog-sections": [
         { "type": "feat", "section": "Features" },
         { "type": "fix", "section": "Bug Fixes" },

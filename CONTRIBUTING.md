@@ -35,6 +35,12 @@ Versioning is automated with [Release Please](https://github.com/googleapis/rele
 
 Every PR opens or updates the Release PR except `ci:`, `chore:` and `test:`, the changelog sections hidden in `release-please-config.json`. Until 1.0, a breaking change (`feat!:`) bumps the minor version and everything else bumps the patch. To cut a release without waiting for one, merge a PR with a `Release-As: x.y.z` footer in its description.
 
+### Python and R release separately
+
+The Python package (repo root) and the R package (`r/`) each get their own Release PR, version and changelog. Python tags stay `vX.Y.Z`; R tags are `microfvs-r-vX.Y.Z`, with notes in `r/NEWS.md`, and R releases are not marked "Latest" on GitHub.
+
+Release Please assigns each merged PR by the files it changes: a PR that changes only files under `r/` counts for R alone, and any other PR counts for Python, including one that also changes `r/`. Keep R changes in PRs that touch only `r/`, so they don't appear in the Python changelog or bump its version.
+
 ### Publishing
 
 When a release is cut, the deployable `microfvs` Docker stage (linux/amd64) is built and, after the test suite and a runtime health check pass, pushed to two registries:
