@@ -17,6 +17,10 @@
             "installNano": true,
             "installZsh": true,
             "configureZshAsDefaultShell": true
+        },
+        // R and the r/ package's dev dependencies come from Debian's own repo.
+        "ghcr.io/devcontainers-extra/features/apt-packages:1": {
+            "packages": "r-base-core,r-cran-httr2,r-cran-r6,r-cran-testthat,r-cran-withr,r-cran-roxygen2,r-cran-rcmdcheck"
         }
     },
     "customizations": {
@@ -29,6 +33,7 @@
                 "ms-python.mypy-type-checker",
                 "ms-python.python",
                 "ms-toolsai.jupyter",
+                "samuelcolvin.jinjahtml",
                 "vscode-icons-team.vscode-icons"
             ],
             "settings": {
@@ -44,6 +49,9 @@
             }
         }
     },
+    // Create an empty .env if missing so --env-file below never fails.
+    "initializeCommand": "touch .env",
+    "runArgs": ["--env-file", "${localWorkspaceFolder}/.env"],
     "forwardPorts": [
         8000
     ],
