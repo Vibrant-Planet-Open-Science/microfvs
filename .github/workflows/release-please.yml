@@ -8,8 +8,8 @@ name: Release
 #
 # Merging the Release PR does the same, tagged with the release version, and then:
 #   - deploys the image to prod, after the `prod` environment's reviewers approve
-#   - builds the package and publishes it to TestPyPI, then to PyPI after the `pypi`
-#     environment's reviewers approve
+#   - builds the package and publishes it to PyPI, after the `pypi` environment's
+#     reviewers approve
 # Approve both at once: the concurrency group holds later pushes to main until both
 # finish.
 #
@@ -134,27 +134,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30  # must outlive the wait for PyPI approval
 
-  publish-testpypi:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: testpypi
-      url: https://test.pypi.org/p/microfvs
-    permissions:
-      id-token: write  # trusted publishing (OIDC)
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: dist
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          repository-url: https://test.pypi.org/legacy/
-          skip-existing: true
-          print-hash: true
-
   publish-pypi:
-    needs: publish-testpypi
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: pypi  # requires reviewer approval
