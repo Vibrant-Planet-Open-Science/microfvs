@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.4.0](https://github.com/Vibrant-Planet-Open-Science/microfvs/compare/v0.3.4...v0.4.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* running FVS needs the `local` extra (`pip install "microfvs[local]"`). `microfvs.utils.run_fvs` moves to `microfvs.local`: use `from microfvs import local`, then `local.run(...)`.
+
+### Features
+
+* runs FVS through fvs2py and fvs-runtime ([#88](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/88)) ([046bce8](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/046bce87b089748b25f7fa42a5f51df5f194d263))
+
+
+### Documentation
+
+* rewrites README and adds CONTRIBUTING.md, AGENTS.md, and hosting guide ([#90](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/90)) ([6742fbb](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/6742fbb5c124ca8bb64cf556bef8f89da9dcd595))
+
+
+### Build System
+
+* adds PyPI package metadata ([#94](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/94)) ([f09b32e](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/f09b32e60add477a8eca9895119246db4a5670c5))
+* **deps:** bump the python group across 1 directory with 2 updates ([#91](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/91)) ([2525c12](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/2525c121663a20c96460d122966f972711991e58))
+* drops the usfs-fvs base image ([#92](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/92)) ([99e2123](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/99e2123d0df77f5ef74788b3d82d218081831853))
+
 ## [0.3.4](https://github.com/Vibrant-Planet-Open-Science/microfvs/compare/v0.3.3...v0.3.4) (2026-12-09)
 
 
