@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,14 +11,34 @@ authors = [
 ]
 license = "MIT"
 license-files = ["LICENSE"]
+keywords = ["forest", "growth", "yield", "fvs"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: FastAPI",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed"
+]
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "jinja2",
-    "pandas",
-    "pydantic",
-    "sqlalchemy",
+    "jinja2>=3.1,<4",
+    "pandas>=3.0,<4",
+    "pydantic>=2,<3",
+    "sqlalchemy>=2,<3",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Vibrant-Planet-Open-Science/microfvs"
+Repository = "https://github.com/Vibrant-Planet-Open-Science/microfvs"
+Issues = "https://github.com/Vibrant-Planet-Open-Science/microfvs/issues"
+Changelog = "https://github.com/Vibrant-Planet-Open-Science/microfvs/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 local = ["fvs2py[runtime]>=0.4"]
@@ -39,9 +59,10 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["microfvs*"]
+exclude = ["microfvs.tests*", "microfvs.utils.tests*"]
 
 [tool.setuptools.package-data]
-microfvs = ["**/*.j2", "**/*.kcp"]
+microfvs = ["**/*.j2", "**/*.kcp", "py.typed"]
 
 [tool.uv]
 
