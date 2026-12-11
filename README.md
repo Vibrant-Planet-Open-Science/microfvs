@@ -21,12 +21,12 @@ MicroFVS is designed to support FVS simulations that run from start to finish on
 | --- | --- |
 | Run FVS on your own computer from Python, for example in a Jupyter notebook | `microfvs[local]` |
 | Use a MicroFVS web service that someone else provides | `microfvs[client]` |
-| Run your own MicroFVS web service | `microfvs[server]`, or the [Docker image](docs/hosting.md#published-images) |
+| Run your own MicroFVS web service | `microfvs[server]`, or the [Docker image](https://github.com/Vibrant-Planet-Open-Science/microfvs/blob/main/docs/hosting.md#published-images) |
 
-MicroFVS needs Python 3.12 or newer. It isn't on PyPI yet, so install it from GitHub using `pip` and choose the `local`, `client` or `server` flavor you want installed in brackets:
+MicroFVS needs Python 3.12 or newer. Install it with `pip`, choosing the `local`, `client` or `server` flavor you want in brackets:
 
 ```bash
-pip install "microfvs[local] @ git+https://github.com/Vibrant-Planet-Open-Science/microfvs"
+pip install "microfvs[local]"
 ```
 
 The `local` option installs FVS shared libraries onto your machine through [fvs2py](https://github.com/Vibrant-Planet-Open-Science/fvs2py) and [fvs-runtime](https://github.com/Vibrant-Planet-Open-Science/fvs-runtime). It currently supports Windows (64-bit Intel or AMD), macOS 15 or newer on Apple Silicon, and Linux (64-bit Intel, AMD or ARM). This installation is separate from any other installation of FVS, such as the Forest Service's Windows desktop installer, and won't conflict with it.
@@ -35,7 +35,7 @@ The `client` install works anywhere Python does. It is a lighter-weight installa
 
 ## Run your first simulation
 
-With `microfvs[local]` installed, this simulates 50 years of growth on a small Pacific Northwest stand, with a commercial thinning. It reads the stand and its trees from two sample files in this repository, [`stands.csv`](examples/data/stands.csv) and [`trees.csv`](examples/data/trees.csv). Download them, or point the paths at your own files.
+With `microfvs[local]` installed, this simulates 50 years of growth on a small Pacific Northwest stand, with a commercial thinning. It reads the stand and its trees from two sample files in this repository, [`stands.csv`](https://github.com/Vibrant-Planet-Open-Science/microfvs/blob/main/examples/data/stands.csv) and [`trees.csv`](https://github.com/Vibrant-Planet-Open-Science/microfvs/blob/main/examples/data/trees.csv). Download them, or point the paths at your own files.
 
 ```python
 import pandas as pd
@@ -66,7 +66,7 @@ The example above creates `stand_init` and `tree_init` from your raw data, check
 
 `result.fvs_data` holds every output table FVS produced. `result.fvs_warnings` and `result.fvs_errors` list any problems FVS reported, and `result.outfile` is FVS's full plain-text output report.
 
-For a step-by-step walkthrough, including checking your data and choosing treatments and disturbances, see the [Getting Started notebook](examples/Getting%20Started%20with%20MicroFVS.ipynb).
+For a step-by-step walkthrough, including checking your data and choosing treatments and disturbances, see the [Getting Started notebook](https://github.com/Vibrant-Planet-Open-Science/microfvs/blob/main/examples/Getting%20Started%20with%20MicroFVS.ipynb).
 
 ## Using a MicroFVS web service
 
@@ -109,8 +109,8 @@ docker pull ghcr.io/vibrant-planet-open-science/microfvs:latest
 docker run -p 8080:8080 ghcr.io/vibrant-planet-open-science/microfvs:latest
 ```
 
-For building the image yourself, running without Docker, version tags, and setting the service up behind a web server, see [Running your own MicroFVS web service](docs/hosting.md).
+For building the image yourself, running without Docker, version tags, and setting the service up behind a web server, see [Running your own MicroFVS web service](https://github.com/Vibrant-Planet-Open-Science/microfvs/blob/main/docs/hosting.md).
 
 ## Contributing
 
-To work on MicroFVS itself, see [CONTRIBUTING.md](CONTRIBUTING.md).
+To work on MicroFVS itself, see [CONTRIBUTING.md](https://github.com/Vibrant-Planet-Open-Science/microfvs/blob/main/CONTRIBUTING.md).
