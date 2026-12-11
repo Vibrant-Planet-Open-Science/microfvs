@@ -1,13 +1,9 @@
-name: Pytest with Docker
+name: Pytest
 
 on: [pull_request]
 
 permissions:
   contents: read
-
-env:
-  FVS_TAG: FS2026.2
-  CI_IMAGE: microfvs-ci:dev
 
 jobs:
   test:
@@ -22,29 +18,9 @@ jobs:
       - name: Check uv.lock is up to date
         run: uv lock --check
 
-      - uses: docker/setup-buildx-action@v4
-
-      - uses: docker/build-push-action@v7
-        with:
-          context: .
-          target: dev
-          tags: ${{ env.CI_IMAGE }}
-          load: true
-          build-args: FVS_TAG=${{ env.FVS_TAG }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Run tests inside dev image
-        run: |
-          docker run --rm \
-            -v "${{ github.workspace }}:/workspaces/microfvs" \
-            -w /workspaces/microfvs \
-            -e PYTHONPATH=/workspaces/microfvs \
-            ${{ env.CI_IMAGE }} \
-            bash -c 'uv sync --frozen --extra dev && uv run pytest .'
+      - run: uv run --frozen --extra dev pytest .
 
   nbval:
-    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -54,7 +30,6 @@ jobs:
 
       - name: Fetch PR base commit
         run: |
-          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
           git fetch --no-tags origin "${{ github.event.pull_request.base.sha }}"
 
       - name: List changed notebooks
@@ -94,38 +69,21 @@ jobs:
 
           echo "skip=false" >> "${GITHUB_OUTPUT}"
 
-      - uses: docker/setup-buildx-action@v4
-        if: steps.notebooks.outputs.skip != 'true'
-
-      - uses: docker/build-push-action@v7
+      - uses: astral-sh/setup-uv@v7
         if: steps.notebooks.outputs.skip != 'true'
         with:
-          context: .
-          target: dev
-          tags: ${{ env.CI_IMAGE }}
-          load: true
-          build-args: FVS_TAG=${{ env.FVS_TAG }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          enable-cache: true
 
       - name: Run nbval-lax on changed notebooks
         if: steps.notebooks.outputs.skip != 'true'
         shell: bash
         run: |
           set -euo pipefail
-          docker run --rm \
-            -v "${{ github.workspace }}:/workspaces/microfvs" \
-            -w /workspaces/microfvs \
-            -e PYTHONPATH=/workspaces/microfvs \
-            ${{ env.CI_IMAGE }} \
-            bash -c '
-              set -euo pipefail
-              uv sync --frozen --extra dev
-              uv run uvicorn microfvs.main:app --host 0.0.0.0 --port 8000 &
-              for i in $(seq 30); do
-                wget -qO- http://localhost:8000/version >/dev/null 2>&1 && break
-                sleep 1
-              done
-              mapfile -d "" -t notebooks < /workspaces/microfvs/.ci-changed-notebooks
-              exec uv run pytest --nbval-lax "${notebooks[@]}"
-            '
+          uv sync --frozen --extra dev
+          uv run uvicorn microfvs.main:app --port 8000 &
+          for i in $(seq 30); do
+            curl -fs http://localhost:8000/version >/dev/null && break
+            sleep 1
+          done
+          mapfile -d "" -t notebooks < .ci-changed-notebooks
+          exec uv run pytest --nbval-lax "${notebooks[@]}"

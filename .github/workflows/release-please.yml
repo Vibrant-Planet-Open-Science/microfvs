@@ -27,7 +27,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  FVS_TAG: FS2026.2
   AWS_REGION: us-west-2
   ECR_REPOSITORY: vibrant-planet/microfvs
   GHCR_IMAGE: ghcr.io/vibrant-planet-open-science/microfvs
@@ -59,26 +58,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: docker/setup-buildx-action@v4
-
-      - uses: docker/build-push-action@v7
+      - uses: astral-sh/setup-uv@v7
         with:
-          context: .
-          target: dev
-          tags: microfvs-ci:dev
-          load: true
-          build-args: FVS_TAG=${{ env.FVS_TAG }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          enable-cache: true
 
-      - name: Run tests inside dev image
-        run: |
-          docker run --rm \
-            -v "${{ github.workspace }}:/workspaces/microfvs" \
-            -w /workspaces/microfvs \
-            -e PYTHONPATH=/workspaces/microfvs \
-            microfvs-ci:dev \
-            bash -c 'uv sync --frozen --extra dev && uv run pytest .'
+      - run: uv run --frozen --extra dev pytest .
 
   publish:
     needs: [release-please, test]
@@ -94,11 +78,6 @@ jobs:
 
       - uses: docker/setup-buildx-action@v4
 
-      # Build-time provenance. The static identity labels (title, source,
-      # licenses, ...) are baked into the Dockerfile so they apply to every
-      # build path; revision/version/created are only knowable here. Without
-      # them the published image inherits the FVS base image's values and
-      # reports fvs-build's commit sha and FVS's version as its own.
       - name: Compute build timestamp
         id: build-meta
         run: echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
@@ -106,10 +85,10 @@ jobs:
       # Build the deployable image once (linux/amd64 for ECS Fargate) and load
       # it locally so we can smoke-test the exact artifact we push.
       #
-      # fvs-python-base is exempted from the layer cache: its `apt-get upgrade`
-      # keys on the (pinned) base digest plus the command string, so a cache hit
-      # would republish whatever package set was current when the layer was first
-      # built. Newly published Ubuntu security updates would be silently skipped.
+      # python-base is exempted from the layer cache: its `apt-get upgrade`
+      # keys on the base image plus the command string, so a cache hit would
+      # republish whatever package set was current when the layer was first
+      # built. Newly published Debian security updates would be silently skipped.
       - uses: docker/build-push-action@v7
         with:
           context: .
@@ -117,14 +96,13 @@ jobs:
           platforms: linux/amd64
           tags: ${{ env.LOCAL_IMAGE }}
           load: true
-          build-args: FVS_TAG=${{ env.FVS_TAG }}
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ needs.release-please.outputs.version }}
             org.opencontainers.image.created=${{ steps.build-meta.outputs.created }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          no-cache-filters: fvs-python-base
+          no-cache-filters: python-base
 
       - name: Smoke test runtime image
         run: |
@@ -144,6 +122,8 @@ jobs:
             exit 1
           fi
           echo "healthcheck ok"
+          # The healthcheck doesn't touch FVS; this loads a variant's library.
+          docker run --rm "${LOCAL_IMAGE}" fvs --variant=pn --version
 
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v6
