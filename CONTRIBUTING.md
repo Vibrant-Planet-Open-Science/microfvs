@@ -42,7 +42,7 @@ When a release is cut, the deployable `microfvs` Docker stage (linux/amd64) is b
 - **Public (open science):** `ghcr.io/vibrant-planet-open-science/microfvs`, described in [docs/hosting.md](docs/hosting.md#published-images).
 - **Private (Vibrant Planet deployment):** an Amazon ECR repository (`vibrant-planet/microfvs`, `us-west-2`) used by Vibrant Planet's hosted service.
 
-The same release builds the sdist and wheel, checks the wheel's contents, and runs one simulation from it. It publishes them to TestPyPI, then to [PyPI](https://pypi.org/p/microfvs) once a reviewer approves the `pypi` environment. Approve the `pypi` and `prod` deployments together: later pushes to `main` wait until both finish.
+The same release builds the sdist and wheel, checks the wheel's contents, and runs one simulation from it. It publishes them to [PyPI](https://pypi.org/p/microfvs) once a reviewer approves the `pypi` environment. Approve the `pypi` and `prod` deployments together: later pushes to `main` wait until both finish.
 
 ## Deployment
 
