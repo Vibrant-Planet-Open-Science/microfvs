@@ -31,18 +31,9 @@ Versioning is automated with [Release Please](https://github.com/googleapis/rele
 2. Release Please keeps an open **"Release PR"** that accumulates the changelog and the next semver version.
 3. Merging that Release PR creates the GitHub release + git tag and triggers the image build-and-publish.
 
-### Conventional Commit prefixes → version bump
+### Which PRs cut a release
 
-| PR-title prefix | Example | Bump |
-| --- | --- | --- |
-| `fix:` | `fix: bump FVS_TAG to FS2026.2` | patch (`0.1.0` → `0.1.1`) |
-| `feat:` | `feat: add stand summary endpoint` | minor (`0.1.0` → `0.2.0`) |
-| `feat!:` / `BREAKING CHANGE:` | `feat!: change /run response schema` | major (`0.1.0` → `1.0.0`) |
-| `docs:` `build:` `ci:` `chore:` `refactor:` `test:` | — | no release on their own |
-
-An **`FVS_TAG` upgrade with no source changes is a patch** — commit it as `fix:` so it cuts a release (dependency/`chore`-type prefixes appear in the changelog but do not bump the version).
-
-Because `ci:`/`chore:`-type merges never bump the version, no Release PR appears until the first `fix:` or `feat:` lands after this workflow merges. To cut a release without waiting for one (e.g. for the first deploy), merge any PR with a `Release-As: x.y.z` footer in its description.
+Every PR opens or updates the Release PR except `ci:`, `chore:` and `test:`, the changelog sections hidden in `release-please-config.json`. Until 1.0, a breaking change (`feat!:`) bumps the minor version and everything else bumps the patch. To cut a release without waiting for one, merge a PR with a `Release-As: x.y.z` footer in its description.
 
 ### Publishing
 
@@ -50,10 +41,6 @@ When a release is cut, the deployable `microfvs` Docker stage (linux/amd64) is b
 
 - **Public (open science):** `ghcr.io/vibrant-planet-open-science/microfvs`, described in [docs/hosting.md](docs/hosting.md#published-images).
 - **Private (Vibrant Planet deployment):** an Amazon ECR repository (`vibrant-planet/microfvs`, `us-west-2`) used by Vibrant Planet's hosted service.
-
-### FVS version pinning
-
-The image bakes in FVS binaries copied from `ghcr.io/vibrant-planet-open-science/usfs-fvs:<FVS_TAG>`. Both PR CI and the release workflow pin `FVS_TAG` (currently `FS2026.2`). Newer FVS releases exist; bump the `FVS_TAG` env in both workflows deliberately in a dedicated `fix:` PR so the change is reviewable and cuts a patch release.
 
 ## Deployment
 
