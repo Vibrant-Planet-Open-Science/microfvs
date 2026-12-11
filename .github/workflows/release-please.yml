@@ -3,10 +3,11 @@ name: Release
 # Release Please drives versioning from Conventional Commit messages. On every push to
 # main it maintains a "Release PR" accumulating the changelog and the next semver bump.
 #
-# Every push to main runs the tests, builds and pushes the image, and deploys it to
-# dev, tagged sha-<short>.
+# Every push to main runs the tests, builds the image, pushes it to ECR, and deploys
+# it to dev, tagged sha-<short>.
 #
 # Merging the Release PR does the same, tagged with the release version, and then:
+#   - pushes the image to GHCR, tagged sha-<short>, the version and latest
 #   - deploys the image to prod, after the `prod` environment's reviewers approve
 #   - builds the package and publishes it to PyPI, after the `pypi` environment's
 #     reviewers approve
@@ -240,10 +241,11 @@ jobs:
           for repo in "${ECR_IMAGE}" "${GHCR_IMAGE}"; do
             # VERSION_TAG is empty unless this push merged the Release PR.
             tags="sha-${short_sha} ${VERSION_TAG}"
-            # Nothing in the pipeline reads `latest` — Argo CD deploys a pinned tag. It is
-            # kept only for people pulling the public GHCR image by hand, and only ever
-            # points at a release, never at unreleased main.
-            if [ "${repo}" = "${GHCR_IMAGE}" ] && [ -n "${VERSION_TAG}" ]; then
+            if [ "${repo}" = "${GHCR_IMAGE}" ]; then
+              # The public registry gets releases only; dev deploys pull from ECR.
+              [ -n "${VERSION_TAG}" ] || continue
+              # Nothing in the pipeline reads `latest` — Argo CD deploys a pinned tag.
+              # It is kept only for people pulling the public GHCR image by hand.
               tags="${tags} latest"
             fi
             for tag in ${tags}; do
