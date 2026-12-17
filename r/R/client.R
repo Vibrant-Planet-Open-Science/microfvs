@@ -9,6 +9,9 @@
 #' client <- MicroFvsClient$new("http://localhost:8080")
 #' client$healthcheck()
 #' client$treatments()
+#' # KCP and keyfile text has newlines; cat() prints them as line breaks.
+#' cat(client$treatment("06-03"))
+#' cat(client$template()$template)
 #' }
 #' @importFrom httr2 request
 #' @importFrom R6 R6Class
@@ -48,6 +51,7 @@ MicroFvsClient <- R6::R6Class(
     #' @description Returns the default keyfile template and its
     #'   parameters.
     #' @return A list with `template` (a string) and `template_params`.
+    #'   Print the template with `cat()` to see its line breaks.
     template = function() {
       httr2::resp_body_json(private$request("template"))
     },
@@ -61,7 +65,7 @@ MicroFvsClient <- R6::R6Class(
 
     #' @description Returns the KCP content for a USFS treatment code.
     #' @param code Treatment code, e.g. `"06-03"`.
-    #' @return A string.
+    #' @return A string. Print it with `cat()` to see its line breaks.
     treatment = function(code) {
       path <- paste0("treatments/", utils::URLencode(code, reserved = TRUE))
       httr2::resp_body_string(private$request(path))

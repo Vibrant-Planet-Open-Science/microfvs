@@ -12,6 +12,9 @@ Calls the endpoints of a MicroFVS service, mirroring the Python
 client <- MicroFvsClient$new("http://localhost:8080")
 client$healthcheck()
 client$treatments()
+# KCP and keyfile text has newlines; cat() prints them as line breaks.
+cat(client$treatment("06-03"))
+cat(client$template()$template)
 }
 }
 \section{Public fields}{
@@ -92,6 +95,7 @@ parameters.
 
 \subsection{Returns}{
 A list with \code{template} (a string) and \code{template_params}.
+Print the template with \code{cat()} to see its line breaks.
 }
 }
 \if{html}{\out{<hr>}}
@@ -124,7 +128,7 @@ Returns the KCP content for a USFS treatment code.
 \if{html}{\out{</div>}}
 }
 \subsection{Returns}{
-A string.
+A string. Print it with \code{cat()} to see its line breaks.
 }
 }
 \if{html}{\out{<hr>}}
