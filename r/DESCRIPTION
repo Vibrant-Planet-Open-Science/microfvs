@@ -13,8 +13,10 @@ Depends:
     R (>= 4.1)
 Imports:
     httr2 (>= 1.1.0),
-    R6
+    R6,
+    rlang
 Suggests:
+    jsonlite,
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3
