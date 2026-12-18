@@ -11,6 +11,10 @@ Calls the endpoints of a MicroFVS service, mirroring the Python
 \dontrun{
 client <- MicroFvsClient$new("http://localhost:8080")
 client$healthcheck()
+
+# The hosted service: credentials from the MICROFVS_* environment
+# variables.
+client <- MicroFvsClient$new("https://api.example.com/microfvs")
 client$treatments()
 # KCP and keyfile text has newlines; cat() prints them as line breaks.
 cat(client$treatment("06-03"))
@@ -30,6 +34,7 @@ e.g. \verb{http://localhost:8080}.}
 \subsection{Public methods}{
 \itemize{
 \item \href{#method-MicroFvsClient-new}{\code{MicroFvsClient$new()}}
+\item \href{#method-MicroFvsClient-print}{\code{MicroFvsClient$print()}}
 \item \href{#method-MicroFvsClient-healthcheck}{\code{MicroFvsClient$healthcheck()}}
 \item \href{#method-MicroFvsClient-version}{\code{MicroFvsClient$version()}}
 \item \href{#method-MicroFvsClient-template}{\code{MicroFvsClient$template()}}
@@ -45,8 +50,27 @@ e.g. \verb{http://localhost:8080}.}
 \if{latex}{\out{\hypertarget{method-MicroFvsClient-new}{}}}
 \subsection{Method \code{new()}}{
 Creates a client.
+
+Pass all four credentials (or set their environment variables) to
+call the hosted service; pass none, or \code{auth = FALSE}, for an
+unauthenticated service such as a local container.
+
+The client secret, API key, and access token are not stored on the
+client, so \code{saveRDS()} and \code{.RData} files do not contain them. A
+client restored from such a file reads its credentials from the
+environment variables again; if they were passed as arguments,
+create the client again.
 \subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{MicroFvsClient$new(base_url = NULL, timeout = 30)}\if{html}{\out{</div>}}
+\if{html}{\out{<div class="r">}}\preformatted{MicroFvsClient$new(
+  base_url = NULL,
+  client_id = NULL,
+  client_secret = NULL,
+  api_key = NULL,
+  token_url = NULL,
+  scope = "microfvs-api/read",
+  auth = TRUE,
+  timeout = 30
+)}\if{html}{\out{</div>}}
 }
 
 \subsection{Arguments}{
@@ -55,7 +79,41 @@ Creates a client.
 \item{\code{base_url}}{Root URL of the service. Falls back to the
 \code{MICROFVS_BASE_URL} environment variable.}
 
+\item{\code{client_id}}{Cognito app client ID. Falls back to
+\code{MICROFVS_CLIENT_ID}.}
+
+\item{\code{client_secret}}{Cognito app client secret. Falls back to
+\code{MICROFVS_CLIENT_SECRET}.}
+
+\item{\code{api_key}}{API Gateway key, sent as \code{x-api-key}. Falls back to
+\code{MICROFVS_API_KEY}.}
+
+\item{\code{token_url}}{Cognito OAuth2 token endpoint. Falls back to
+\code{MICROFVS_TOKEN_URL}.}
+
+\item{\code{scope}}{OAuth2 scope requested with each token.}
+
+\item{\code{auth}}{If \code{FALSE}, send no credentials, ignoring any passed in
+or set in the environment.}
+
 \item{\code{timeout}}{Seconds to wait for each request.}
+}
+\if{html}{\out{</div>}}
+}
+}
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-MicroFvsClient-print"></a>}}
+\if{latex}{\out{\hypertarget{method-MicroFvsClient-print}{}}}
+\subsection{Method \code{print()}}{
+Prints the base URL and whether auth is on.
+\subsection{Usage}{
+\if{html}{\out{<div class="r">}}\preformatted{MicroFvsClient$print(...)}\if{html}{\out{</div>}}
+}
+
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{...}}{Ignored.}
 }
 \if{html}{\out{</div>}}
 }
