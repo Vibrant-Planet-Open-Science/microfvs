@@ -15,6 +15,7 @@ client$treatments()
 # KCP and keyfile text has newlines; cat() prints them as line breaks.
 cat(client$treatment("06-03"))
 cat(client$template()$template)
+cat(client$keyfile(variant = "PN", stand_id = "S1"))
 }
 }
 \section{Public fields}{
@@ -169,7 +170,8 @@ events, each a list with \code{name} and \code{content}.}
 \if{html}{\out{</div>}}
 }
 \subsection{Returns}{
-The keyfile as a string.
+The keyfile as a string. Print it with \code{cat()} to see its
+line breaks.
 }
 }
 \if{html}{\out{<hr>}}
@@ -213,7 +215,8 @@ Stand-and-Stock table, e.g. \code{list(dbh_class = 2)}.}
 \subsection{Returns}{
 A \code{microfvs_result}: a list with the run's metadata
 (\code{return_code}, \code{keyfile}, \code{outfile}, ...) and \code{fvs_data}, a named
-list of data frames, one per FVS output table.
+list of data frames, one per FVS output table. Print \code{keyfile}
+and \code{outfile} with \code{cat()} to see their line breaks.
 }
 }
 \if{html}{\out{<hr>}}

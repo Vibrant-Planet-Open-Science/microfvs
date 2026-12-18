@@ -12,6 +12,7 @@
 #' # KCP and keyfile text has newlines; cat() prints them as line breaks.
 #' cat(client$treatment("06-03"))
 #' cat(client$template()$template)
+#' cat(client$keyfile(variant = "PN", stand_id = "S1"))
 #' }
 #' @importFrom httr2 request
 #' @importFrom R6 R6Class
@@ -80,7 +81,8 @@ MicroFvsClient <- R6::R6Class(
     #' @param treatments Character vector of treatment codes, or a list of
     #'   events, each a list with `name` and `content`.
     #' @param disturbances Disturbance codes or events, like `treatments`.
-    #' @return The keyfile as a string.
+    #' @return The keyfile as a string. Print it with `cat()` to see its
+    #'   line breaks.
     keyfile = function(variant, stand_id, template = NULL,
                        template_params = NULL, treatments = NULL,
                        disturbances = NULL) {
@@ -110,7 +112,8 @@ MicroFvsClient <- R6::R6Class(
     #'   Stand-and-Stock table, e.g. `list(dbh_class = 2)`.
     #' @return A `microfvs_result`: a list with the run's metadata
     #'   (`return_code`, `keyfile`, `outfile`, ...) and `fvs_data`, a named
-    #'   list of data frames, one per FVS output table.
+    #'   list of data frames, one per FVS output table. Print `keyfile`
+    #'   and `outfile` with `cat()` to see their line breaks.
     run = function(stand_init, tree_init = NULL, template = NULL,
                    template_params = NULL, treatments = NULL,
                    disturbances = NULL, stand_stock_params = NULL) {
