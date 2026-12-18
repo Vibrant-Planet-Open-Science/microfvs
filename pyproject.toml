@@ -53,7 +53,7 @@ dev = [
     "pytest-mock",
     "pytest",
     "requests",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
 ]
 
 [tool.setuptools.packages.find]
