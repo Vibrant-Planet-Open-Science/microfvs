@@ -1,0 +1,23 @@
+Package: microfvs
+Title: Client for the MicroFVS Web Service
+Version: 0.0.0.9000
+Authors@R:
+    person("David", "Diaz", email = "ddiaz@vibrantplanet.net",
+           role = c("aut", "cre"))
+Description: Calls a MicroFVS web service, which runs the Forest Vegetation
+    Simulator (FVS), from R.
+License: MIT + file LICENSE
+URL: https://github.com/Vibrant-Planet-Open-Science/microfvs
+BugReports: https://github.com/Vibrant-Planet-Open-Science/microfvs/issues
+Depends:
+    R (>= 4.1)
+Imports:
+    httr2 (>= 1.1.0),
+    R6
+Suggests:
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE, r6 = TRUE)
+RoxygenNote: 7.3.2
