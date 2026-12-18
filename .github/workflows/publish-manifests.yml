@@ -22,7 +22,7 @@ on:
     secrets:
       aws_role_arn:
         required: true
-      deploy_app_id:
+      deploy_app_client_id:
         required: true
       deploy_app_private_key:
         required: true
@@ -90,7 +90,7 @@ jobs:
         id: deploy_token
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ secrets.deploy_app_id }}
+          client-id: ${{ secrets.deploy_app_client_id }}
           private-key: ${{ secrets.deploy_app_private_key }}
           # The deployment repository is in a different organisation to this one, so the
           # owner is explicit rather than inherited from this repo.
