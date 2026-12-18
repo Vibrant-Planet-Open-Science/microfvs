@@ -28,7 +28,15 @@ mock_auth <- function(service = function(req, n) 200L, expires_in = 3600,
   log
 }
 
-header <- function(req, name) unclass(req$headers)[[name]]
+# httr2 >= 1.2 hides redacted values behind req_get_headers(); older
+# versions store them as plain strings.
+header <- function(req, name) {
+  if (exists("req_get_headers", asNamespace("httr2"))) {
+    httr2::req_get_headers(req, "reveal")[[name]]
+  } else {
+    unclass(req$headers)[[name]]
+  }
+}
 
 test_that("requests carry a cached bearer token and the API key", {
   log <- mock_auth()
@@ -47,7 +55,9 @@ test_that("requests carry a cached bearer token and the API key", {
     expect_equal(header(req, "x-api-key"), "akey")
     expect_false(req$options$followlocation)
   }
-  expect_true("x-api-key" %in% attr(log$api[[1]]$headers, "redact"))
+  # httr2 prints requests to stdout or, in older versions, as messages.
+  out <- capture.output(msg <- capture.output(print(log$api[[1]]), type = "message"))
+  expect_match(paste(c(out, msg), collapse = "\n"), "x-api-key *: <REDACTED>")
 })
 
 test_that("a token near expiry is fetched again", {
