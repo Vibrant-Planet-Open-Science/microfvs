@@ -70,10 +70,8 @@ MicroFvsClient <- R6::R6Class(
         api_key = api_key, token_url = token_url
       ))
       if (is.null(creds)) return(invisible(self))
-      insecure <- Filter(
-        function(u) !startsWith(u, "https://"),
-        c(self$base_url, creds$token_url)
-      )
+      insecure <- grep("^https://", c(self$base_url, creds$token_url),
+                       value = TRUE, invert = TRUE)
       if (length(insecure) > 0) {
         stop(
           "Credentials are only sent over https, not to ",
@@ -259,10 +257,6 @@ MicroFvsClient <- R6::R6Class(
         creds <- resolve_credentials(list(
           client_id = private$auth$client_id, token_url = private$auth$token_url
         ))
-        if (is.null(creds)) {
-          stop("Set MICROFVS_CLIENT_SECRET and MICROFVS_API_KEY.",
-               call. = FALSE)
-        }
         store_secrets(id, creds$client_secret, creds$api_key)
       }
       credential_store[[id]]
@@ -298,10 +292,10 @@ MicroFvsClient <- R6::R6Class(
 credential_store <- new.env(parent = emptyenv())
 
 store_secrets <- function(id, client_secret, api_key) {
-  s <- new.env(parent = emptyenv())
-  s$client_secret <- client_secret
-  s$api_key <- api_key
-  credential_store[[id]] <- s
+  credential_store[[id]] <- list2env(
+    list(client_secret = client_secret, api_key = api_key),
+    parent = emptyenv()
+  )
 }
 
 credential_env_vars <- c(
