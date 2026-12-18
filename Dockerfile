@@ -1,7 +1,7 @@
 # Named stage so Dependabot can track the uv version.
 FROM ghcr.io/astral-sh/uv:0.14 AS uv
 
-FROM python:3.12-slim-trixie AS python-base
+FROM python:3.15-slim-trixie AS python-base
 # Pull in Debian security fixes published since the base image was built.
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
