@@ -8,6 +8,10 @@
 #' \dontrun{
 #' client <- MicroFvsClient$new("http://localhost:8080")
 #' client$healthcheck()
+#'
+#' # The hosted service: credentials from the MICROFVS_* environment
+#' # variables.
+#' client <- MicroFvsClient$new("https://api.example.com/microfvs")
 #' client$treatments()
 #' # KCP and keyfile text has newlines; cat() prints them as line breaks.
 #' cat(client$treatment("06-03"))
@@ -25,16 +29,75 @@ MicroFvsClient <- R6::R6Class(
     base_url = NULL,
 
     #' @description Creates a client.
+    #'
+    #' Pass all four credentials (or set their environment variables) to
+    #' call the hosted service; pass none, or `auth = FALSE`, for an
+    #' unauthenticated service such as a local container.
+    #'
+    #' The client secret, API key, and access token are not stored on the
+    #' client, so `saveRDS()` and `.RData` files do not contain them. A
+    #' client restored from such a file reads its credentials from the
+    #' environment variables again; if they were passed as arguments,
+    #' create the client again.
     #' @param base_url Root URL of the service. Falls back to the
     #'   `MICROFVS_BASE_URL` environment variable.
+    #' @param client_id Cognito app client ID. Falls back to
+    #'   `MICROFVS_CLIENT_ID`.
+    #' @param client_secret Cognito app client secret. Falls back to
+    #'   `MICROFVS_CLIENT_SECRET`.
+    #' @param api_key API Gateway key, sent as `x-api-key`. Falls back to
+    #'   `MICROFVS_API_KEY`.
+    #' @param token_url Cognito OAuth2 token endpoint. Falls back to
+    #'   `MICROFVS_TOKEN_URL`.
+    #' @param scope OAuth2 scope requested with each token.
+    #' @param auth If `FALSE`, send no credentials, ignoring any passed in
+    #'   or set in the environment.
     #' @param timeout Seconds to wait for each request.
-    initialize = function(base_url = NULL, timeout = 30) {
+    initialize = function(base_url = NULL, client_id = NULL,
+                          client_secret = NULL, api_key = NULL,
+                          token_url = NULL, scope = "microfvs-api/read",
+                          auth = TRUE, timeout = 30) {
       if (is.null(base_url)) base_url <- Sys.getenv("MICROFVS_BASE_URL")
       if (!nzchar(base_url)) {
         stop("Pass base_url or set MICROFVS_BASE_URL.", call. = FALSE)
       }
       self$base_url <- sub("/+$", "", base_url)
       private$timeout <- timeout
+      if (!auth) return(invisible(self))
+
+      creds <- resolve_credentials(list(
+        client_id = client_id, client_secret = client_secret,
+        api_key = api_key, token_url = token_url
+      ))
+      if (is.null(creds)) return(invisible(self))
+      insecure <- grep("^https://", c(self$base_url, creds$token_url),
+                       value = TRUE, invert = TRUE)
+      if (length(insecure) > 0) {
+        stop(
+          "Credentials are only sent over https, not to ",
+          paste(insecure, collapse = ", "),
+          "; use https URLs, or pass auth = FALSE for a local service.",
+          call. = FALSE
+        )
+      }
+      private$auth <- list(
+        # tempfile() names are random without touching the user's RNG.
+        id = basename(tempfile("client")),
+        client_id = creds$client_id,
+        token_url = creds$token_url,
+        scope = scope,
+        secrets_from_env = is.null(client_secret) && is.null(api_key)
+      )
+      store_secrets(private$auth$id, creds$client_secret, creds$api_key)
+    },
+
+    #' @description Prints the base URL and whether auth is on.
+    #' @param ... Ignored.
+    print = function(...) {
+      cat("<MicroFvsClient>", self$base_url, "\n")
+      cat("  auth:", if (is.null(private$auth)) "none" else
+        paste("Cognito client", private$auth$client_id), "\n")
+      invisible(self)
     },
 
     #' @description Returns the service's liveness status.
@@ -143,22 +206,128 @@ MicroFvsClient <- R6::R6Class(
   ),
   private = list(
     timeout = NULL,
+    # Non-secret auth settings; the secrets are in `credential_store`.
+    auth = NULL,
 
     request = function(method, path, body = NULL) {
       url <- paste0(self$base_url, "/", path)
       req <- httr2::request(url)
       req <- httr2::req_method(req, method)
-      req <- httr2::req_timeout(req, private$timeout)
-      req <- httr2::req_error(req, is_error = function(resp) FALSE)
       if (!is.null(body)) req <- httr2::req_body_json(req, body)
-      resp <- httr2::req_perform(req)
+      if (is.null(private$auth)) {
+        resp <- private$perform(req)
+      } else {
+        if (!startsWith(url, "https://")) { # e.g. base_url changed later
+          stop("Credentials are only sent over https, not to ", url,
+               call. = FALSE)
+        }
+        s <- private$secrets()
+        fetched <- is.null(s$token) || Sys.time() >= s$expires_at
+        if (fetched) private$fetch_token(s)
+        resp <- private$perform(with_credentials(req, s))
+        # A token fetched just now failing again means bad config.
+        if (httr2::resp_status(resp) == 401 && !fetched) {
+          private$fetch_token(s)
+          resp <- private$perform(with_credentials(req, s))
+        }
+      }
       if (httr2::resp_is_error(resp)) {
         abort_for_status(resp, method, url)
       }
       resp
+    },
+
+    perform = function(req) {
+      req <- httr2::req_timeout(req, private$timeout)
+      # A redirect would carry x-api-key to another origin.
+      req <- httr2::req_options(req, followlocation = FALSE)
+      req <- httr2::req_error(req, is_error = function(resp) FALSE)
+      httr2::req_perform(req)
+    },
+
+    # The secrets for this client, read again from the environment if
+    # the client was restored from a file.
+    secrets = function() {
+      id <- private$auth$id
+      if (is.null(credential_store[[id]])) {
+        if (!private$auth$secrets_from_env) {
+          stop("Credentials aren't saved with the client; create it again.",
+               call. = FALSE)
+        }
+        creds <- resolve_credentials(list(
+          client_id = private$auth$client_id, token_url = private$auth$token_url
+        ))
+        store_secrets(id, creds$client_secret, creds$api_key)
+      }
+      credential_store[[id]]
+    },
+
+    fetch_token = function(s) {
+      a <- private$auth
+      req <- httr2::request(a$token_url)
+      req <- httr2::req_auth_basic(req, a$client_id, s$client_secret)
+      req <- httr2::req_body_form(
+        req, grant_type = "client_credentials", scope = a$scope
+      )
+      resp <- private$perform(req)
+      if (httr2::resp_is_error(resp)) {
+        text <- tryCatch(httr2::resp_body_string(resp), error = function(e) "")
+        rlang::abort(
+          sprintf("%d error fetching a token from %s: %s",
+                  httr2::resp_status(resp), a$token_url, substr(text, 1, 500)),
+          class = "microfvs_http_error", status = httr2::resp_status(resp),
+          call = NULL
+        )
+      }
+      body <- httr2::resp_body_json(resp)
+      s$token <- body$access_token
+      s$expires_at <- Sys.time() + body$expires_in - 60 # refresh margin
     }
   )
 )
+
+# Secrets by client id. Saving a client saves only a reference to this
+# package environment, not its contents, so secrets never reach a file.
+# Entries stay until the session ends, which is fine for a few clients.
+credential_store <- new.env(parent = emptyenv())
+
+store_secrets <- function(id, client_secret, api_key) {
+  credential_store[[id]] <- list2env(
+    list(client_secret = client_secret, api_key = api_key),
+    parent = emptyenv()
+  )
+}
+
+credential_env_vars <- c(
+  client_id = "MICROFVS_CLIENT_ID",
+  client_secret = "MICROFVS_CLIENT_SECRET",
+  api_key = "MICROFVS_API_KEY",
+  token_url = "MICROFVS_TOKEN_URL"
+)
+
+# Fills each credential not given from its environment variable. Returns
+# NULL if none is set, and errors if only some are.
+resolve_credentials <- function(creds) {
+  values <- lapply(names(credential_env_vars), function(name) {
+    value <- creds[[name]]
+    if (is.null(value) || !nzchar(value)) Sys.getenv(credential_env_vars[[name]])
+    else value
+  })
+  names(values) <- names(credential_env_vars)
+  missing <- !vapply(values, nzchar, logical(1))
+  if (all(missing)) return(NULL)
+  if (any(missing)) {
+    stop("Incomplete credentials; pass or set ",
+         paste(credential_env_vars[missing], collapse = ", "), ".",
+         call. = FALSE)
+  }
+  values
+}
+
+with_credentials <- function(req, s) {
+  req <- httr2::req_auth_bearer_token(req, s$token)
+  httr2::req_headers(req, `x-api-key` = s$api_key, .redact = "x-api-key")
+}
 
 #' @export
 print.microfvs_result <- function(x, ...) {
