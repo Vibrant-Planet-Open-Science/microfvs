@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.1](https://github.com/Vibrant-Planet-Open-Science/microfvs/compare/v0.4.0...v0.4.1) (2026-12-25)
+
+
+### Build System
+
+* **deps:** bump astral-sh/uv from 0.13 to 0.14 ([#103](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/103)) ([76bc082](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/76bc082fb17a77f329c1fde23aca3e5aa510deec))
+* **deps:** bump python from 3.12-slim-trixie to 3.15-slim-trixie ([#102](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/102)) ([bd2fcbe](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/bd2fcbe09c33df7332abbabd192eca41c83498f1))
+* **deps:** bump the python group across 1 directory with 3 updates ([#104](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/104)) ([fb9b6d2](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/fb9b6d29e06c1e9f5b087f05d77e60078f43aa87))
+* **deps:** bump the python group with 3 updates ([#112](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/112)) ([6630c74](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/6630c747a5306bc51f72dc08f2d3bc7c6edcf9b3))
+
 ## [0.4.0](https://github.com/Vibrant-Planet-Open-Science/microfvs/compare/v0.3.4...v0.4.0) (2026-12-11)
 
 
