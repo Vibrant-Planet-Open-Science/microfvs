@@ -48,13 +48,13 @@ client = ["httpx2"]
 dev = [
     "microfvs[server,client]",
     "ipykernel",
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "nbval",
     "pre-commit",
     "pytest-mock",
     "pytest",
     "requests",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
 ]
 
 [tool.setuptools.packages.find]
