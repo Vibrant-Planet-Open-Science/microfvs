@@ -1,6 +1,6 @@
 Package: microfvs
 Title: Client for the MicroFVS Web Service
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R:
     person("David", "Diaz", email = "ddiaz@vibrantplanet.net",
            role = c("aut", "cre"))
