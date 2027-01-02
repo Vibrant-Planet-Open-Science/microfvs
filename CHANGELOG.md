@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/Vibrant-Planet-Open-Science/microfvs/compare/v0.4.1...v0.4.2) (2027-01-02)
+
+
+### Build System
+
+* **deps:** bump the python group with 2 updates ([#113](https://github.com/Vibrant-Planet-Open-Science/microfvs/issues/113)) ([6c216a6](https://github.com/Vibrant-Planet-Open-Science/microfvs/commit/6c216a66b3d4f90e1f5b65d402ef3f272e9bf02c))
+
 ## [0.4.1](https://github.com/Vibrant-Planet-Open-Science/microfvs/compare/v0.4.0...v0.4.1) (2026-12-25)
 
 
